@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #11131a;
+    --card: #171a23;
+    --card-border: #262a37;
+    --paper: #eeece6;
+    --muted: #8b8f9c;
+    --accent: #6f8bff;
+    --accent-dim: #4f5f9e;
+    --success: #6fd08c;
+    --error: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--ink);
+    font-family: 'Inter', sans-serif; color: var(--paper);
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; border-bottom: 1px solid var(--card-border);
+    background: var(--card); position: sticky; top: 0; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 15px; color: #fff;
+  }
+  .brand-name { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; }
+  .user-area { display: flex; align-items: center; gap: 16px; font-size: 13.5px; color: var(--muted); }
+  .logout-btn, .cart-nav-btn {
+    background: none; border: 1px solid var(--card-border); color: var(--paper);
+    padding: 7px 14px; border-radius: 7px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .logout-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cart-nav-btn { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .cart-nav-btn:hover { background: rgba(111, 139, 255, 0.1); }
+
+  /* Category Menu Bar Styles */
+  .category-menu {
+    background: #13161e;
+    border-bottom: 1px solid var(--card-border);
+    padding: 12px 32px;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .category-btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-transform: capitalize;
+    transition: all 0.15s ease;
+  }
+  .category-btn:hover {
+    border-color: var(--muted);
+    color: var(--paper);
+  }
+  .category-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e1017;
+  }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 32px; }
+  .page-title { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; margin: 0 0 4px; }
+  .page-subtitle { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+
+  .status-msg { text-align: center; font-size: 14px; padding: 40px 0; color: var(--muted); }
+  .status-msg.error { color: var(--error); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px;
+  }
+  .product-card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .product-card:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
+  
+  .product-top-row { display: flex; align-items: flex-start; justify-content: space-between; position: relative; }
+  .product-emoji {
+    font-size: 40px; height: 90px; width: 100%; display: flex; align-items: center; justify-content: center;
+    background: #0e1017; border-radius: 10px;
+  }
+
+  /* Specialty Badge styles for 'inner' and 'cooling' classifications */
+  .badge-container { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge.inner-class { background: rgba(111, 139, 255, 0.15); color: var(--accent); border: 1px solid rgba(111, 139, 255, 0.3); }
+  .badge.cooling-class { background: rgba(111, 208, 140, 0.15); color: var(--success); border: 1px solid rgba(111, 208, 140, 0.3); }
+
+  .product-name { font-size: 15.5px; font-weight: 600; margin: 0; }
+  .product-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4; min-height: 34px; }
+  
+  .product-footer { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 4px; }
+  .price-row { display: flex; align-items: center; justify-content: space-between; }
+  .btn-group { display: flex; gap: 8px; width: 100%; }
+  
+  .product-price { font-size: 16px; font-weight: 600; color: var(--paper); }
+  
+  .add-btn, .buy-btn {
+    flex: 1; border: none; border-radius: 7px;
+    padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background 0.15s ease, opacity 0.15s ease; text-align: center;
+  }
+  .add-btn { background: none; border: 1px solid var(--card-border); color: var(--paper); }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .add-btn.added { background: var(--success); color: #0e1017; border-color: var(--success); }
+  
+  .buy-btn { background: var(--accent); color: #0e1017; }
+  .buy-btn:hover { background: #7f99ff; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--card); border: 1px solid var(--card-border); color: var(--paper);
+    padding: 12px 20px; border-radius: 10px; font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="mark">A</div>
+      <div class="brand-name">Shop</div>
+    </div>
+    <div class="user-area">
+      <button class="cart-nav-btn" onclick="window.location.href='/cart.html'">🛒 View Cart</button>
+      <span id="userEmailLabel"></span>
+      <button class="logout-btn" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <!-- Category Selection Menu Bar -->
+  <div id="categoryMenu" class="category-menu"></div>
+
+  <main>
+    <h1 class="page-title">All products</h1>
+    <p class="page-subtitle">Pulled live from your Python backend's database</p>
+
+    <div id="statusMsg" class="status-msg">Loading products...</div>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const API_BASE = window.location.origin;
+  const token = localStorage.getItem('authToken');
+  const userEmail = localStorage.getItem('userEmail');
+
+  let allProducts = [];
+  let currentCategory = 'all';
+
+  if (!token) {
+    window.location.href = "/index.html";
+  }
+
+  document.getElementById('userEmailLabel').textContent = userEmail || '';
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+      await fetch(`${API_BASE}/api/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+    } catch (err) {}
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userEmail');
+    window.location.href = "/index.html";
+  });
+
+  const statusMsg = document.getElementById('statusMsg');
+  const grid = document.getElementById('productGrid');
+  const categoryMenu = document.getElementById('categoryMenu');
+  const toast = document.getElementById('toast');
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  function formatPrice(value) {
+    return '₹' + value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function addToCartData(product) {
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let existingItem = cart.find(item => item.id === product.id);
+    
+    if (existingItem) {
+      existingItem.qty += 1;
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        emoji: product.emoji,
+        qty: 1
+      });
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+
+  function renderProducts(products) {
+    grid.innerHTML = '';
+    
+    const filtered = currentCategory === 'all' 
+      ? products 
+      : products.filter(p => p.category === currentCategory);
+
+    if(filtered.length === 0) {
+      grid.innerHTML = '<div class="status-msg">No products found in this category.</div>';
+      return;
+    }
+
+    filtered.forEach(p => {
+      // Logic checking tags or descriptions for specialty classes
+      let badgeHTML = '';
+      const lowerName = (p.name || '').toLowerCase();
+      const lowerDesc = (p.description || '').toLowerCase();
+      const lowerCat = (p.category || '').toLowerCase();
+
+      if (lowerName.includes('inner') || lowerDesc.includes('inner') || lowerCat.includes('inner')) {
+        badgeHTML += `<span class="badge inner-class">Innerwear</span>`;
+      }
+      if (lowerName.includes('cooling') || lowerDesc.includes('cooling') || lowerName.includes('cool')) {
+        badgeHTML += `<span class="badge cooling-class">Cooling Tech</span>`;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.innerHTML = `
+        <div class="product-top-row">
+          <div class="product-emoji">${p.emoji || '📦'}</div>
+        </div>
+        <div class="badge-container">${badgeHTML}</div>
+        <p class="product-name">${p.name}</p>
+        <p class="product-desc">${p.description || ''}</p>
+        <div class="product-footer">
+          <div class="price-row">
+            <span class="product-price">${formatPrice(p.price)}</span>
+          </div>
+          <div class="btn-group">
+            <button class="add-btn">Add to Cart</button>
+            <button class="buy-btn">Buy Now</button>
+          </div>
+        </div>
+      `;
+      
+      const addBtn = card.querySelector('.add-btn');
+      addBtn.addEventListener('click', () => {
+        addToCartData(p);
+        addBtn.textContent = 'Added';
+        addBtn.classList.add('added');
+        showToast(`${p.name} added to cart`);
+        setTimeout(() => {
+          addBtn.textContent = 'Add to Cart';
+          addBtn.classList.remove('added');
+        }, 1200);
+      });
+
+      const buyBtn = card.querySelector('.buy-btn');
+      buyBtn.addEventListener('click', () => {
+        addToCartData(p);
+        window.location.href = '/cart.html';
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderCategories(categories) {
+    categoryMenu.innerHTML = '';
+    
+    // Explicitly confirm 'all' is always present at the front of the category listing array
+    let processedCats = ['all'];
+    if (Array.isArray(categories)) {
+      categories.forEach(c => {
+        if (c && c !== 'all') processedCats.push(c);
+      });
+    }
+
+    processedCats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = `category-btn ${cat === currentCategory ? 'active' : ''}`;
+      btn.textContent = cat;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = cat;
+        renderProducts(allProducts);
+      });
+      categoryMenu.appendChild(btn);
+    });
+  }
+
+  async function loadPageData() {
+    try {
+      // 1. Fetch live dynamic categories from backend API
+      const catResponse = await fetch(`${API_BASE}/api/categories`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (catResponse.status === 401) { logoutLocal(); return; }
+      
+      const catResult = await catResponse.json();
+      if (catResponse.ok && catResult.categories) {
+        renderCategories(catResult.categories);
+      } else {
+        renderCategories(['all']);
+      }
+
+      // 2. Fetch inventory catalog array dataset
+      const prodResponse = await fetch(`${API_BASE}/api/products`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const prodResult = await prodResponse.json();
+
+      if (!prodResponse.ok) {
+        statusMsg.textContent = prodResult.error || 'Could not load products';
+        statusMsg.classList.add('error');
+        return;
+      }
+
+      statusMsg.style.display = 'none';
+      allProducts = prodResult.products || [];
+      renderProducts(allProducts);
+    } catch (err) {
+      statusMsg.textContent = 'Could not reach the server. Is app.py running?';
+      statusMsg.classList.add('error');
+    }
+  }
+
+  function logoutLocal() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userEmail');
+    window.location.href = "/index.html";
+  }
+
+  loadPageData();
+</script>
+</body>
+</html>
